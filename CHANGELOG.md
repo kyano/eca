@@ -16,6 +16,7 @@
 - Remove a failed compaction from the chat history also when the model searched the web during it: its prompt and reply were sent again with every message.
 - Bedrock: in a chat switched from another provider, don't send that provider's web searches after a local tool, as Bedrock has no such messages.
 - Add native Google Gemini API provider (`api: "gemini"`) with streaming and non-streaming support, tools, Google search grounding, image input, and thinking support.
+- Add support for model-level `defaultVariant` configuration.
 
 ## 0.184.2
 
