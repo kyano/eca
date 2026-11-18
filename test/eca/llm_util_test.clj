@@ -3,11 +3,11 @@
    [clojure.java.io :as io]
    [clojure.string :as string]
    [clojure.test :refer [deftest is testing]]
+   [matcher-combinators.test :refer [match?]]
    [eca.config :as config]
    [eca.llm-util :as llm-util]
    [eca.logger :as logger]
-   [eca.secrets :as secrets]
-   [matcher-combinators.test :refer [match?]])
+   [eca.secrets :as secrets])
   (:import
    [java.io ByteArrayInputStream EOFException IOException]
    [java.net ConnectException SocketException SocketTimeoutException UnknownHostException]
@@ -18,7 +18,9 @@
         payload (reify Object (toString [_] (swap! renders* inc) "test-payload"))
         log! (fn []
                (llm-util/log-request "test" "rid" "https://example.com/api?key=private-query" payload
-                                     {"authorization" "private-token" "X-Custom-Key" "private-key"})
+                                     {"authorization" "private-token"
+                                      "x-goog-api-key" "private-goog-key"
+                                      "X-Custom-Key" "private-key"})
                (llm-util/log-response "test" "rid" "delta" payload))]
     (with-redefs [logger/debug-enabled? (constantly false)]
       (log!)
@@ -393,3 +395,10 @@
     (is (false? (llm-util/subscription? nil db {})))
     (testing "a configured API key takes precedence over the login"
       (is (false? (llm-util/subscription? "anthropic" db {:providers {"anthropic" {:key "sk-ant"}}}))))))
+
+(deftest expand-model-placeholder-test
+  (testing "expands {model} placeholder with url-encoded model"
+    (is (= "/v1/models/gemini%2Fpro%203:generateContent"
+           (llm-util/expand-model-placeholder "/v1/models/{model}:generateContent" "gemini/pro 3")))
+    (is (= "/v1/messages"
+           (llm-util/expand-model-placeholder "/v1/messages" "claude-sonnet")))))

@@ -4,6 +4,7 @@
 
 - Return a shell command's output and exit code when the shell exits, even if a background process keeps stdout or stderr open.
 - Stop now cancels streaming LLM requests even before response headers arrive. Limit this wait with `responseHeadersTimeoutSeconds` (default 900, `0` disables it).
+- Add native Google Gemini API provider (`api: "gemini"`) with streaming and non-streaming support, tools, Google search grounding, image input, and thinking support.
 
 ## 0.182.0
 

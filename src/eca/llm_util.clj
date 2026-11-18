@@ -1,8 +1,9 @@
 (ns eca.llm-util
   (:require
+   [clojure.string :as string]
    [camel-snake-kebab.core :as csk]
    [cheshire.core :as json]
-   [clojure.string :as string]
+   [ring.util.codec :as ring.util]
    [eca.config :as config]
    [eca.logger :as logger]
    [eca.modules :as modules]
@@ -205,6 +206,13 @@
                                       "Invalid JSON")
                                   (if (pos? tail-start) "..." "")
                                   (subs text tail-start))}))))
+
+(defn expand-model-placeholder
+  "Replaces a `{model}` placeholder in `url-relative-path` with the
+   URL-encoded `model` name. Used by providers (e.g. Gemini) that
+   support encoding the model into a custom completion endpoint path."
+  [url-relative-path model]
+  (string/replace url-relative-path #"\{model\}" (fn [_] (ring.util/url-encode model))))
 
 (defn log-request [tag rid url body headers]
   (when (logger/debug-enabled?)
